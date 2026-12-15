@@ -15,7 +15,7 @@
 <meta name="theme-color" content="#7a1a3e">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#ffffff,#140c10);--ink:light-dark(#2a1c22,#ede3e6);--sub:light-dark(#7c6d73,#ab9aa1);
@@ -24,7 +24,7 @@
 --hero:radial-gradient(90% 80% at 100% 0%,rgba(240,205,150,.14),transparent 60%),linear-gradient(155deg,#743049 0%,#5a2138 55%,#451a2c 100%);
 --up:light-dark(#137a3b,#53c784);--down:light-dark(#b3261e,#ff8d84);
 --good:#0aac23;--warn:#fbb315;--serious:#f18a59;--crit:#dc3c3d;
---serif:"Playfair Display",Georgia,"Times New Roman",serif}
+--serif:"Be Vietnam Pro","Segoe UI",system-ui,sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{margin:0}
@@ -63,7 +63,7 @@ img{max-width:100%}
 /* mục */
 .view{display:none;padding-top:10px;padding-bottom:20px}
 .view.on{display:block}
-h1{font-family:var(--serif);font-size:clamp(32px,8vw,40px);line-height:1.05;font-weight:700;margin:8px 0 16px;letter-spacing:-.01em}
+h1{font-family:var(--serif);font-size:clamp(28px,7.5vw,34px);line-height:1.1;font-weight:700;margin:8px 0 16px;letter-spacing:-.02em}
 h1 small{font-family:"Be Vietnam Pro",system-ui,sans-serif;font-size:17px;color:var(--sub);font-weight:500;letter-spacing:0;margin-left:6px}
 h2{font-size:19px;font-weight:700;margin:30px 0 6px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
 h2 a{font-size:15px;font-weight:600;color:var(--wine)}
@@ -74,13 +74,13 @@ p{margin:0}
 /* thẻ chính */
 .hero{background:var(--hero);color:#fff8f2;border-radius:26px;padding:22px 20px 18px;box-shadow:0 16px 36px -26px rgba(90,33,56,.6)}
 .hero span.l{font-size:15px;font-weight:500;color:#f3d9a4}
-.hero b{display:block;font-family:var(--serif);font-weight:700;font-size:clamp(46px,14vw,68px);line-height:1;letter-spacing:-.01em;margin:10px 0 16px;font-variant-numeric:lining-nums tabular-nums}
+.hero b{display:block;font-family:var(--serif);font-weight:700;font-size:clamp(40px,12vw,56px);line-height:1.05;letter-spacing:-.03em;margin:10px 0 16px;font-variant-numeric:lining-nums tabular-nums}
 .chips{display:flex;flex-wrap:wrap;gap:6px}
 .chip{display:inline-flex;align-items:center;gap:6px;padding:6px 11px;border-radius:99px;font-size:14px;font-weight:600;background:rgba(255,255,255,.14)}
 .hero .chip.up{background:rgba(240,210,160,.2);color:#f3d9a8!important}.hero .chip.down{background:rgba(255,255,255,.14);color:#ffc9c4!important}
 .minis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:10px}
 .mini{background:var(--soft);border-radius:18px;padding:14px 12px 12px;box-shadow:inset 0 0 0 1px var(--line)}
-.mini b{display:block;font-family:var(--serif);font-size:clamp(24px,7vw,32px);font-weight:700;line-height:1.05;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mini b{display:block;font-family:var(--serif);font-size:clamp(21px,6vw,27px);font-weight:700;line-height:1.1;letter-spacing:-.02em;font-variant-numeric:lining-nums tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .mini span{display:block;font-size:13px;font-weight:500;color:var(--sub);line-height:1.3;margin-top:6px}
 
 /* danh sách */
@@ -95,7 +95,7 @@ button.row:active,a.row:active{opacity:.6}
 .row .end b{font-size:17px;font-weight:700;font-variant-numeric:tabular-nums}
 .row .end small{font-size:13px;font-weight:600;color:var(--sub);font-variant-numeric:tabular-nums}
 .up{color:var(--up)!important}.down{color:var(--down)!important}
-.grade{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:21px;background:var(--soft);color:var(--sub);line-height:1}
+.grade{flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-family:var(--serif);font-weight:700;font-size:19px;background:var(--soft);color:var(--sub);line-height:1}
 .grade.A{background:linear-gradient(145deg,#e8d3a4,#cfab6a);color:#3a2610}
 .grade.B{background:var(--winef);color:#fff}
 .grade.C{background:var(--soft);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
@@ -134,7 +134,7 @@ dialog[open]{animation:up .28s cubic-bezier(.2,.8,.2,1)}
 .grab{width:40px;height:5px;border-radius:3px;background:var(--line);margin:4px auto 14px}
 .shh{display:flex;gap:13px;align-items:center}
 .shh .grade{width:56px;height:56px;font-size:27px}
-.shh h3{margin:0;font-family:var(--serif);font-size:23px;line-height:1.15;font-weight:700}
+.shh h3{margin:0;font-family:var(--serif);font-size:21px;line-height:1.2;font-weight:700;letter-spacing:-.01em}
 .x{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;border:0;background:var(--soft);font-size:22px;line-height:1}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:16px}
 .fix{margin-top:10px;padding:13px 15px;border-radius:16px;background:var(--soft);font-size:15px}
