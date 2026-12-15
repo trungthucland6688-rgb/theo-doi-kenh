@@ -33,6 +33,27 @@ function graphGet(p, hdrFile, extra = []) {
 }
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 
+// Ảnh: logo kênh (data/av) và ảnh bìa video thu nhỏ (data/cv). Không có công cụ thu nhỏ ảnh thì bỏ qua ảnh bìa.
+const AV = path.join(DATA, 'av'), CV = path.join(DATA, 'cv');
+fs.mkdirSync(AV, { recursive: true }); fs.mkdirSync(CV, { recursive: true });
+const isImg = f => { try { const b = fs.readFileSync(f); return b.length > 300 && ((b[0] === 0xff && b[1] === 0xd8) || (b[0] === 0x89 && b[1] === 0x50) || b.slice(0, 4).toString() === 'RIFF'); } catch (e) { return false; } };
+function download(url, file) {
+  try { execFileSync(CURL, ['-sL', '--max-time', '20', '-A', UA, '-o', file, url], { stdio: 'ignore' }); } catch (e) { /* bỏ qua */ }
+  if (isImg(file)) return true;
+  fs.rmSync(file, { force: true }); return false;
+}
+const SHRINK = (process.platform === 'win32' ? [] : [['convert', (a, b, w) => [a, '-resize', w + 'x', '-strip', '-quality', '72', b]]])
+  .concat([['magick', (a, b, w) => [a, '-resize', w + 'x', '-strip', '-quality', '72', b]], ['ffmpeg', (a, b, w) => ['-loglevel', 'error', '-y', '-i', a, '-vf', 'scale=' + w + ':-2', '-q:v', '7', b]]]);
+let shrinkTool;
+function shrink(src, dst, w) {
+  for (const t of shrinkTool ? [shrinkTool] : SHRINK) {
+    try { execFileSync(t[0], t[1](src, dst, w), { stdio: 'ignore', timeout: 20000 }); if (isImg(dst)) { shrinkTool = t; return true; } } catch (e) { /* thử công cụ khác */ }
+    fs.rmSync(dst, { force: true });
+  }
+  return false;
+}
+const avName = k => k.replace(/[^a-z0-9-]+/gi, '-') + '.jpg';
+
 (async () => {
   const prev = readJson(path.join(DATA, 'latest.json'));
   const prevBy = Object.fromEntries(((prev && prev.ch) || []).map(c => [c.k, c]));
@@ -79,6 +100,29 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
     else { delete r.tmp; Object.assign(c, r); }
     await sleep(700);
   }
+  // Logo kênh: tải khi chưa có, làm mới mỗi ngày một lần (lượt chạy lúc 4 giờ sáng)
+  const hr = new Date(), daily = hr.getHours() === 4 && hr.getMinutes() < 30;
+  let avN = 0, cvN = 0;
+  for (const c of chs) {
+    const f = path.join(AV, avName(c.k));
+    if (c.avUrl && (daily || !fs.existsSync(f))) { if (download(c.avUrl, f + '.tmp')) { fs.renameSync(f + '.tmp', f); avN++; } }
+    if (fs.existsSync(f)) c.av = 'data/av/' + avName(c.k); else delete c.av;
+    delete c.avUrl;
+  }
+  // Ảnh bìa video 8 ngày gần nhất, thu nhỏ còn 120 điểm ảnh chiều ngang
+  const keepCv = new Set(), since = Date.now() - 8 * Core.DAY;
+  for (const c of chs) for (const v of c.vids || []) {
+    const f = path.join(CV, String(v.id).replace(/[^0-9_]/g, '') + '.jpg');
+    if (!fs.existsSync(f) && v.cv && (v.t || Core.vidTime(v.id)) >= since) {
+      const raw = path.join(tmp, 'cv.img');
+      if (download(v.cv, raw) && shrink(raw, f, 120)) cvN++;
+      fs.rmSync(raw, { force: true });
+    }
+    if (fs.existsSync(f)) { v.th = 1; keepCv.add(path.basename(f)); } else delete v.th;
+    delete v.cv;
+  }
+  for (const f of fs.readdirSync(CV)) if (!keepCv.has(f)) fs.rmSync(path.join(CV, f), { force: true });
+
   for (const c of chs) { delete c.graphMiss; delete c.nick; delete c.priv; for (const k in c) if (c[k] === undefined) delete c[k]; }
 
   const okN = chs.filter(c => c.ok && !c.stale).length;
@@ -101,7 +145,20 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   // Lịch sử gọn 400 ngày: follower cuối mỗi ngày (cho biểu đồ và so sánh 7 ngày)
   const hf = path.join(DATA, 'history.json');
   const hist = (readJson(hf) || []).filter(h => h.date !== date);
-  const lastF = {}; for (const k in day.last) lastF[k] = { f: day.last[k].f, t: day.last[k].t };
+  // Lượt xem tăng trong ngày của các video đang theo dõi (so với cuối hôm qua, hoặc lần đọc đầu tiên hôm nay)
+  const prevDayF = fs.readdirSync(DAYS).filter(f => f.endsWith('.json') && f < date + '.json').sort().pop();
+  const prevDay = prevDayF ? readJson(path.join(DAYS, prevDayF)) : null;
+  const dayStart = new Date(date + 'T00:00:00').getTime();
+  const lastF = {};
+  for (const k in day.last) {
+    const L = day.last[k], base = (prevDay && prevDay.last && prevDay.last[k]) || day.first[k] || {};
+    let g = 0;
+    for (const id in L.v || {}) {
+      const b = base.v && base.v[id];
+      if (b != null) g += Math.max(0, L.v[id] - b); else if (Core.vidTime(id) >= dayStart) g += L.v[id];
+    }
+    lastF[k] = { f: L.f, t: L.t, g };
+  }
   hist.push({ date, last: lastF });
   hist.sort((a, b) => a.date < b.date ? -1 : 1);
   writeJson(hf, hist.slice(-400));
@@ -110,6 +167,6 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
   const keep = new Set(fs.readdirSync(DAYS).filter(f => f.endsWith('.json')).sort().slice(-3));
   for (const f of fs.readdirSync(DAYS)) if (f.endsWith('.json') && !keep.has(f)) fs.rmSync(path.join(DAYS, f));
 
-  console.log(JSON.stringify({ date, ok: okN, of: chs.length, fb: latest.fb }));
+  console.log(JSON.stringify({ date, ok: okN, of: chs.length, fb: latest.fb, logo: avN, bia: cvN, anh: shrinkTool ? shrinkTool[0] : null }));
   fs.rmSync(tmp, { recursive: true, force: true });
 })().catch(e => { console.error('Lỗi:', e.message); fs.rmSync(tmp, { recursive: true, force: true }); process.exit(1); });

@@ -75,18 +75,21 @@
     const src = Object.values((d.source && d.source.data) || {})[0] || {};
     const ui = src.userInfo;
     if (!ui || ui.followerCount == null) return { ok: false, err: src.isError ? 'Không tìm thấy kênh, kiểm tra lại username' : 'Kênh không có dữ liệu công khai' };
-    const vids = (src.videoList || []).map(v => ({ id: String(v.id), d: cut(v.desc), v: +v.playCount || 0 }));
-    return { ok: true, f: +ui.followerCount || 0, h: +ui.heartCount || 0, fg: +ui.followingCount || 0, nick: ui.nickname || '', priv: !!ui.privateAccount, vids };
+    const vids = (src.videoList || []).map(v => ({ id: String(v.id), d: cut(v.desc), v: +v.playCount || 0, cv: /^https:\/\//.test(v.coverUrl || '') ? v.coverUrl : undefined }));
+    return { ok: true, f: +ui.followerCount || 0, h: +ui.heartCount || 0, fg: +ui.followingCount || 0, nick: ui.nickname || '', priv: !!ui.privateAccount, vids,
+      avUrl: /^https:\/\//.test(ui.avatarThumbUrl || '') ? ui.avatarThumbUrl : undefined };
   }
 
   /* Facebook: khung Page Plugin chính thức; chỉ hiện với trang công khai, không giới hạn tuổi. */
   function parseFbPlugin(html) {
+    const im = String(html).match(/<img[^>]+src="(https:\/\/[^"]*fbcdn\.net[^"]+)"/);
+    const avUrl = im ? im[1].replace(/&amp;/g, '&') : undefined;
     const t = String(html).replace(/<script[\s\S]*?<\/script>/g, ' ');
     const num = s => +String(s).replace(/[.,\s]/g, '');
     const f = t.match(/([\d.,]+)\s*người theo dõi/);
     const l = t.match(/([\d.,]+)\s*lượt thích/);
     if (!f && !l) return { ok: false, err: 'Facebook ẩn số liệu với người ngoài' };
-    return { ok: true, f: f ? num(f[1]) : num(l[1]), likes: l ? num(l[1]) : undefined };
+    return { ok: true, f: f ? num(f[1]) : num(l[1]), likes: l ? num(l[1]) : undefined, avUrl };
   }
   const fbRefresh = html => { const m = String(html).match(/http-equiv="refresh" content="0; URL=([^"]+)"/); return m ? 'https://www.facebook.com' + m[1].replace(/&amp;/g, '&') : ''; };
 
@@ -123,7 +126,7 @@
      Lần đầu dùng mã người dùng (60 ngày) để lấy mã riêng của từng trang (không hết hạn nếu mã người dùng đã gia hạn)
      và giữ lại; khi mã người dùng hết hạn thì dùng các mã trang đã giữ.
      io: { user(path)|null, page(token, path), saved: [], save(list), expiry(token)→unix giây (0 = không hết hạn) } */
-  const PAGE_FIELDS = 'id,name,username,link,followers_count,fan_count';
+  const PAGE_FIELDS = 'id,name,username,link,followers_count,fan_count,picture.width(160).height(160)';
   const POSTS_Q = '/published_posts?fields=id,created_time,message,permalink_url,shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0),attachments{target}&limit=12';
   const VIDEOS_Q = '/videos?fields=id,video_insights.metric(total_video_views)&limit=25';
   async function fbSync(chs, io) {
@@ -161,6 +164,8 @@
       const posts = await get(p.id + POSTS_Q).catch(() => null);
       const videos = await get(p.id + VIDEOS_Q).catch(() => null);
       Object.assign(c, { ok: true, graph: true, f: p.followers_count != null ? p.followers_count : (p.fan_count || 0), vids: fbPosts(posts, videos) });
+      const pic = p.picture && p.picture.data && p.picture.data.url;
+      if (/^https:\/\//.test(pic || '')) c.avUrl = pic;
       if (!posts) c.err = 'Chưa đọc được bài đăng';
       n++;
     }
