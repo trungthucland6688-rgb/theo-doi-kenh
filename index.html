@@ -173,6 +173,43 @@ button.row:active,a.row:active{opacity:.6}
 .bchip{display:inline-flex;align-items:center;gap:8px;border:0;border-radius:99px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line);padding:8px 14px;font-weight:600;font-size:14px;margin:2px 0 6px;color:var(--wine)}
 .bchip[hidden]{display:none}
 
+/* chọn kỳ theo ngày */
+.rng{margin:6px 0 12px}
+.rchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px 0 4px;margin:0 -2px}
+.rchips::-webkit-scrollbar{display:none}
+.rchips button{flex:none;border:0;border-radius:99px;padding:9px 15px;font-weight:600;font-size:15px;background:var(--soft);color:var(--sub);box-shadow:inset 0 0 0 1px var(--line);white-space:nowrap}
+.rchips button[aria-pressed=true]{background:var(--winef);color:#fff;box-shadow:none}
+.dates{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.dates[hidden]{display:none}
+.dates label{display:flex;flex-direction:column;gap:4px;font-size:13px;font-weight:600;color:var(--sub)}
+.dates input{min-height:46px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:0 10px;font-size:16px;width:100%}
+.rtext{font-size:14px;color:var(--sub);margin:8px 2px 0;font-weight:500}
+.hnote{flex-basis:100%;font-size:12.5px;color:rgba(255,248,242,.65)}
+.col.out{opacity:.35}
+/* bảng số video mỗi ngày */
+#cal{overflow-x:auto;margin:6px -16px 0;padding:0 16px;-webkit-overflow-scrolling:touch}
+.calt{border-collapse:separate;border-spacing:0;font-size:13px;font-variant-numeric:tabular-nums;min-width:100%}
+.calt th,.calt td{padding:0;text-align:center;border-bottom:1px solid var(--line);height:46px}
+.calt thead th{height:40px;font-size:12px;font-weight:700;color:var(--ink);min-width:28px;line-height:1.1}
+.calt thead th small{display:block;font-size:10px;font-weight:600;color:var(--sub)}
+.calt thead th.t{color:var(--goldt)}
+.calt td{min-width:28px;font-weight:700;color:var(--ink)}
+.calt td.l1{background:color-mix(in srgb,var(--wine) 18%,var(--bg))}
+.calt td.l2{background:color-mix(in srgb,var(--wine) 40%,var(--bg))}
+.calt td.l3{background:color-mix(in srgb,var(--wine) 70%,var(--bg));color:#fff}
+.calt td.t{box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--gold) 85%,transparent)}
+.calt .out{opacity:.4}
+.calt .cc{position:sticky;left:0;z-index:2;background:var(--bg);text-align:left;min-width:132px;max-width:132px;padding-right:6px;font-size:13px;font-weight:600;color:var(--sub)}
+.calt .ct{position:sticky;right:0;z-index:2;background:var(--bg);min-width:66px;padding-left:6px;text-align:right;border-left:1px solid var(--line)}
+.calt .ct b{display:block;font-size:15px;font-weight:700}
+.calt .ct small{display:block;font-size:11px;font-weight:600;color:var(--sub);white-space:nowrap}
+.calt thead .ct{font-size:12px;color:var(--sub)}
+.calt tfoot th,.calt tfoot td{border-bottom:0;font-weight:700;color:var(--ink);background:var(--soft)}
+.calt tfoot .cc,.calt tfoot .ct{background:var(--soft)}
+.calt .cr{display:flex;align-items:center;gap:8px;padding:0;border:0;background:none;width:100%;text-align:left;min-height:46px}
+.calt .cr span:last-child{font-size:13px;font-weight:600;color:var(--ink);line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.calt .cr .av{--s:28px}
+
 /* logo kênh, nhãn xếp loại, ảnh bìa */
 .av{position:relative;flex:none;width:var(--s,44px);height:var(--s,44px)}
 .av .ini,.av img{position:absolute;inset:0;width:100%;height:100%;border-radius:50%;object-fit:cover}
@@ -261,7 +298,7 @@ details a{text-decoration:underline;font-weight:600}
 
 <main class="pad">
   <section class="view wrap" id="v-tong-quan" aria-label="Tổng quan">
-    <div class="seg per" id="fPer" role="group" aria-label="Kỳ xem"><button type="button" data-v="1">Hôm nay</button><button type="button" data-v="7">7 ngày</button><button type="button" data-v="30">30 ngày</button></div>
+        <div class="rng"><div class="rchips" role="group" aria-label="Chọn kỳ xem"><button type="button" data-r="today">Hôm nay</button><button type="button" data-r="yday">Hôm qua</button><button type="button" data-r="7">7 ngày</button><button type="button" data-r="30">30 ngày</button><button type="button" data-r="month">Tháng này</button><button type="button" data-r="custom">Chọn ngày</button></div><div class="dates" hidden><label>Từ ngày<input type="date" class="rf"></label><label>Đến ngày<input type="date" class="rt"></label></div><p class="rtext"></p></div>
     <div class="hero">
       <div class="hrow"><span class="l">Tổng follower</span><span class="hd" id="today">&nbsp;</span></div>
       <b id="kF">—</b>
@@ -284,10 +321,9 @@ details a{text-decoration:underline;font-weight:600}
     <h2>Nhãn hàng</h2>
     <div class="list" id="brands"></div>
 
-    <h2>Nhịp đăng 14 ngày</h2>
+    <h2>Số video mỗi ngày</h2>
     <p class="hint" id="calSum"></p>
     <div class="cal" id="cal"></div>
-    <div class="calk" aria-hidden="true"><span>Ít</span><i class="l1"></i><i class="l2"></i><i class="l3"></i><span>Nhiều video</span><span class="tk"><i class="t"></i>Hôm nay</span></div>
 
     <h2><span id="tvH">Video nổi bật</span> <a href="#video">Xem tất cả</a></h2>
     <div class="list" id="topVid"></div>
@@ -310,8 +346,9 @@ details a{text-decoration:underline;font-weight:600}
 
   <section class="view wrap" id="v-video" aria-label="Video">
     <h1>Video</h1>
-    <div class="seg" id="fWin" role="group" aria-label="Khoảng thời gian"><button type="button" data-v="1">24 giờ</button><button type="button" data-v="3">3 ngày</button><button type="button" data-v="7">7 ngày</button></div>
+        <div class="rng"><div class="rchips" role="group" aria-label="Chọn kỳ xem"><button type="button" data-r="today">Hôm nay</button><button type="button" data-r="yday">Hôm qua</button><button type="button" data-r="7">7 ngày</button><button type="button" data-r="30">30 ngày</button><button type="button" data-r="month">Tháng này</button><button type="button" data-r="custom">Chọn ngày</button></div><div class="dates" hidden><label>Từ ngày<input type="date" class="rf"></label><label>Đến ngày<input type="date" class="rt"></label></div><p class="rtext"></p></div>
     <div class="seg" id="vSort" role="group" aria-label="Sắp xếp video"><button type="button" data-v="t">Mới nhất</button><button type="button" data-v="v">Nhiều view</button><button type="button" data-v="gain">Tăng nhanh</button></div>
+    <p class="hint" id="vCount"></p>
     <div class="list" id="vList"></div>
   </section>
 
@@ -380,8 +417,8 @@ $('#sheetLink').href = C.SHEET_URL;
 
 /* ---------- trạng thái ---------- */
 const VIEWS = ['tong-quan', 'kenh', 'video', 'cai-dat'];
-const S = { ver: 0, latest: null, days: [], manual: {}, loaded: false, plat: '', sort: 'score', win: 3, vsort: 't', interval: 30, per: 7, met: 'n', brand: '' };
-const UI = ['plat', 'sort', 'win', 'vsort', 'per', 'met'];
+const S = { ver: 0, latest: null, days: [], manual: {}, loaded: false, plat: '', sort: 'score', win: 3, vsort: 't', interval: 30, rk: '7', rf: '', rt: '', met: 'n', brand: '' };
+const UI = ['plat', 'sort', 'vsort', 'rk', 'rf', 'rt', 'met'];
 try { const u = JSON.parse(localStorage.getItem('tdk-ui3') || '{}'); for (const k of UI) if (u[k] != null) S[k] = u[k]; } catch (e) {}
 const saveUi = () => { try { localStorage.setItem('tdk-ui3', JSON.stringify(Object.fromEntries(UI.map(k => [k, S[k]])))); } catch (e) {} };
 let A = [];
@@ -447,79 +484,104 @@ function vdRow(x, endHtml) {
   const u = safeUrl(x.url), tag = u ? 'a' : 'div';
   const pic = x.th ? '<img class="th" src="data/cv/' + esc(String(x.id).replace(/[^0-9_]/g, '')) + '.jpg" alt="" loading="lazy" decoding="async">' : avatar(x.c, 46);
   return '<' + tag + ' class="row vd"' + (u ? ' href="' + esc(u) + '" target="_blank" rel="noopener"' : '') + '>' + pic + '<span class="mid"><small>' + esc(x.c.n) + ' · ' + esc(ago(x.t)) + '</small><b>' + (esc(x.d) || 'Không có mô tả') + '</b></span>' +
-    '<span class="end">' + (endHtml != null ? endHtml : '<b>' + esc(cmp(x.v)) + '</b>' + (x.gain > 0 ? '<small class="up">+' + esc(cmp(x.gain)) + '</small>' : '<small>' + (x.kind === 'post' ? 'tương tác' : 'view') + '</small>')) + '</span></' + tag + '>';
-}
-function videos(days) {
-  const from = Date.now() - days * DAY, v = [];
-  for (const c of A) for (const x of c.vids || []) if (!x.pin && x.t >= from) v.push(Object.assign({ c }, x));
-  return v;
+    '<span class="end">' + (endHtml != null ? endHtml : '<b>' + esc(cmp(x.v)) + '</b>' + (x.gain > 0 ? '<small class="up">+' + esc(cmp(x.gain)) + '</small>' : '<small>' + (x.kind === 'post' || x.kind === 'fbvideo' ? 'tương tác' : 'view') + '</small>')) + '</span></' + tag + '>';
 }
 const hasYesterday = () => S.days.some(d => d.date < C.dayKey(Date.now()));
 const todayPts = () => ((S.days.find(d => d.date === C.dayKey(Date.now())) || {}).pts || []).length;
 
-/* ---------- tổng quan theo kỳ: hôm nay / 7 ngày / 30 ngày ---------- */
-const PER = { 1: 'hôm nay', 7: '7 ngày', 30: '30 ngày' };
+/* ---------- kỳ xem theo ngày lịch: hôm nay, hôm qua, 7 ngày, 30 ngày, tháng này, chọn ngày ---------- */
+const MIN_DATE = '2026-11-01';
 const todayKey = () => C.dayKey(Date.now());
-const winFrom = P => { const t = new Date(); t.setHours(0, 0, 0, 0); return t.getTime() - (P - 1) * DAY; };
+const dayStart = k => new Date(k + 'T00:00:00').getTime();
 const dateT = k => new Date(k + 'T12:00:00').getTime();
+const addDays = (k, n) => C.dayKey(dayStart(k) + n * DAY + DAY / 2);
 const measuring = () => !hasYesterday() && todayPts() < 2;
 const trackable = c => c.ok && (c.p === 'tt' || c.graph);
-
-/* Mốc so sánh follower: cuối ngày trước kỳ; thiếu thì lấy mốc cũ nhất đang có (ghi rõ "từ ...") */
-function baseFor(P) {
-  const today = todayKey(), want = C.dayKey(winFrom(P) - DAY);
-  const prev = S.days.filter(d => d.date < today && d.last);
-  let b = [...prev].reverse().find(d => d.date <= want), full = true;
-  if (!b && prev.length) { b = prev[0]; full = false; }
-  if (b) return { m: b.last, full, since: 'từ ' + dmy(dateT(b.date) + DAY) };
-  const td = S.days.find(d => d.date === today);
-  if (td && td.first && Object.keys(td.first).length) {
-    const t = Math.min(...Object.values(td.first).map(x => x.t));
-    return { m: td.first, full: false, since: 'từ ' + hhmm(t), first: true };
-  }
-  return null;
+const RLABEL = { today: 'hôm nay', yday: 'hôm qua', '7': '7 ngày', '30': '30 ngày', month: 'tháng này', custom: '' };
+function getRange() {
+  const T = todayKey();
+  let from, to = T;
+  if (S.rk === 'today') from = T;
+  else if (S.rk === 'yday') from = to = addDays(T, -1);
+  else if (S.rk === '30') from = addDays(T, -29);
+  else if (S.rk === 'month') from = T.slice(0, 8) + '01';
+  else if (S.rk === 'custom') { from = S.rf || addDays(T, -6); to = S.rt || T; if (from > to) [from, to] = [to, from]; }
+  else from = addDays(T, -6);
+  if (from < MIN_DATE) from = MIN_DATE;
+  if (to > T) to = T;
+  if (from > to) from = to;
+  const days = Math.round((dayStart(to) - dayStart(from)) / DAY) + 1;
+  const text = from === to ? (WD[new Date(dayStart(from)).getDay()] + ' ' + dmy(dayStart(from))) : dmy(dayStart(from)) + ' – ' + dmy(dayStart(to)) + ' (' + days + ' ngày)';
+  const short = RLABEL[S.rk] || (from === to ? dmy(dayStart(from)) : dmy(dayStart(from)) + '–' + dmy(dayStart(to)));
+  return { from, to, fromT: dayStart(from), toT: Math.min(dayStart(to) + DAY, Date.now() + 1), days, incToday: to === T, text, short };
 }
-const chDelta = (c, b) => b && c.hasF && !c.manual && b.m[c.k] && b.m[c.k].f != null ? c.f - b.m[c.k].f : null;
-
-/* Lượt xem tăng trong kỳ: các ngày đã lưu + hôm nay */
-function viewGain(P) {
-  const today = todayKey(), from = C.dayKey(winFrom(P));
-  let g = 0, first = today, tt = 0, fb = 0;
-  const plat = Object.fromEntries(A.map(c => [c.k, c.p]));
-  for (const d of S.days) {
-    if (d.date < from || d.date >= today || !d.last) continue;
-    let any = false;
-    for (const k in d.last) if (d.last[k].g != null) { any = true; g += d.last[k].g; if (plat[k] === 'fb') fb += d.last[k].g; else tt += d.last[k].g; }
-    if (any && d.date < first) first = d.date;
-  }
-  for (const c of A) { g += c.gainToday || 0; if (c.p === 'fb') fb += c.gainToday || 0; else tt += c.gainToday || 0; }
-  return { g, tt, fb, full: P === 1 || first <= from, since: 'từ ' + dmy(dateT(first)) };
-}
-function vidsFrom(from) {
+const isVid = x => x.kind !== 'post';
+function vidsIn(R) {
   const v = [];
-  for (const c of A) for (const x of c.vids || []) if (!x.pin && x.t >= from) v.push(Object.assign({ c }, x));
+  for (const c of A) for (const x of c.vids || []) if (!x.pin && x.t >= R.fromT && x.t < R.toT) v.push(Object.assign({ c }, x));
   return v;
 }
 
+/* Các mốc follower đã lưu của một kênh, theo thời gian */
+let ptsCache = null;
+function chPoints(k) {
+  if (!ptsCache) {
+    ptsCache = {};
+    const add = (key, t, f) => { if (f == null || isNaN(f)) return; (ptsCache[key] = ptsCache[key] || []).push({ t, f }); };
+    for (const d of S.days) {
+      for (const key in d.first || {}) add(key, d.first[key].t, d.first[key].f);
+      for (const key in d.last || {}) add(key, d.last[key].t || dayStart(d.date) + DAY - 60000, d.last[key].f);
+    }
+    for (const c of A) if (c.hasF && !c.manual) add(c.k, S.latest.t, c.f);
+    for (const key in ptsCache) ptsCache[key].sort((a, b) => a.t - b.t);
+  }
+  return ptsCache[k] || [];
+}
+/* Follower tăng trong kỳ: mốc cuối kỳ trừ mốc ngay trước kỳ (thiếu thì lấy mốc sớm nhất trong kỳ, đánh dấu chưa đủ) */
+function fDelta(c, R) {
+  const P = chPoints(c.k);
+  if (!c.hasF || c.manual || P.length < 2) return null;
+  const endIdx = (() => { for (let i = P.length - 1; i >= 0; i--) if (P[i].t < R.toT) return i; return -1; })();
+  if (endIdx < 1) return null;
+  let bi = -1; for (let i = endIdx; i >= 0; i--) if (P[i].t < R.fromT) { bi = i; break; }
+  let partial = false;
+  if (bi < 0) { bi = P.findIndex(p => p.t >= R.fromT); partial = true; }
+  if (bi < 0 || bi >= endIdx) return null;
+  return { d: P[endIdx].f - P[bi].f, partial, since: P[bi].t };
+}
+function sumDelta(list, R) {
+  let d = 0, n = 0, partial = false, since = 0;
+  for (const c of list) { const x = fDelta(c, R); if (x) { d += x.d; n++; if (x.partial) { partial = true; since = Math.max(since, x.since); } } }
+  return n ? { d, n, partial, since } : null;
+}
+/* Lượt xem tăng trong kỳ: các ngày đã lưu + hôm nay (nếu kỳ gồm hôm nay) */
+function viewGain(R) {
+  const T = todayKey(), plat = Object.fromEntries(A.map(c => [c.k, c.p]));
+  let g = 0, ttFirst = '';
+  for (const d of S.days) {
+    if (d.date < R.from || d.date > R.to || d.date === T || !d.last) continue;
+    for (const k in d.last) if (d.last[k].g != null) { g += d.last[k].g; if (plat[k] === 'tt' && (!ttFirst || d.date < ttFirst)) ttFirst = d.date; }
+  }
+  if (R.incToday) { g += A.reduce((s, c) => s + (c.gainToday || 0), 0); if (!ttFirst) ttFirst = T; }
+  const firstTT = S.days.find(d => d.last && Object.keys(d.last).some(k => plat[k] === 'tt' && d.last[k].g != null));
+  const ttStart = firstTT ? firstTT.date : T;
+  return { g, ttPartial: ttStart > R.from, ttStart };
+}
+
 /* Tổng follower theo thời gian (đường nhỏ trong thẻ chính) */
-function totalSeries(P) {
-  const today = todayKey(), cur = A.filter(c => c.hasF && !c.manual);
-  const pts = [];
-  if (P === 1 || !S.days.some(d => d.date < today && d.date >= C.dayKey(winFrom(P) - DAY))) {
-    const td = S.days.find(d => d.date === today);
-    for (const p of (td && td.pts) || []) pts.push({ t: p.t, m: Object.fromEntries(Object.entries(p.d).map(([k, v]) => [k, v[0]])) });
+function totalSeries(R) {
+  const cur = A.filter(c => c.hasF && !c.manual);
+  let times = [];
+  if (R.days === 1) {
+    const doc = S.days.find(d => d.date === R.from);
+    times = ((doc && doc.pts) || []).map(p => p.t);
+    if (R.incToday) times.push(S.latest.t);
   } else {
-    const from = C.dayKey(winFrom(P) - DAY);
-    for (const d of S.days) if (d.date >= from && d.date < today && d.last) pts.push({ t: dateT(d.date), m: Object.fromEntries(Object.entries(d.last).map(([k, v]) => [k, v.f])) });
+    for (let k = addDays(R.from, -1); k <= R.to; k = addDays(k, 1)) times.push(k === todayKey() ? S.latest.t : dayStart(k) + DAY - 60000);
   }
-  if (!pts.length || pts[pts.length - 1].t < S.latest.t) pts.push({ t: S.latest.t, m: Object.fromEntries(cur.map(c => [c.k, c.f])) });
-  const out = pts.map(p => ({ t: p.t, y: 0 }));
-  for (const c of cur) {
-    const vals = pts.map(p => p.m[c.k]);
-    let last = vals.find(v => v != null);
-    vals.forEach((v, i) => { if (v != null) last = v; out[i].y += last != null ? last : c.f; });
-  }
-  return out;
+  times = [...new Set(times)].filter(t => t <= S.latest.t).sort((a, b) => a - b);
+  const valAt = (P, t) => { let v = null; for (const p of P) { if (p.t <= t) v = p.f; else break; } return v != null ? v : (P[0] ? P[0].f : null); };
+  return times.map(t => ({ t, y: cur.reduce((s, c) => s + (valAt(chPoints(c.k), t) || 0), 0) }));
 }
 function drawSpark(pts) {
   const svg = $('#kSp');
@@ -532,69 +594,86 @@ function drawSpark(pts) {
   const line = pts.map((p, i) => (i ? 'L' : 'M') + X(p.t).toFixed(2) + ' ' + Y(p.y).toFixed(2)).join('');
   svg.innerHTML = '<path d="' + line + 'L100 40L0 40Z" fill="rgba(240,210,160,.16)"/><path d="' + line + '" fill="none" stroke="#f0d2a0" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round" stroke-linecap="round"/>';
 }
-
 function kpi(label, val, sub) { return '<div class="kpi"><span>' + esc(label) + '</span><b>' + val + '</b><small>' + (sub || '&nbsp;') + '</small></div>'; }
 
+/* Bộ chọn kỳ (dùng chung cho Tổng quan và Video) */
+function drawRangeUI() {
+  const R = getRange();
+  for (const box of document.querySelectorAll('.rng')) {
+    for (const b of box.querySelectorAll('[data-r]')) b.setAttribute('aria-pressed', String(b.dataset.r === S.rk));
+    const dates = box.querySelector('.dates'); dates.hidden = S.rk !== 'custom';
+    const rf = box.querySelector('.rf'), rt = box.querySelector('.rt');
+    rf.min = rt.min = MIN_DATE; rf.max = rt.max = todayKey();
+    if (document.activeElement !== rf) rf.value = R.from;
+    if (document.activeElement !== rt) rt.value = R.to;
+    box.querySelector('.rtext').textContent = R.text;
+  }
+  return R;
+}
+
 function drawHome() {
-  const P = S.per, from = winFrom(P), b = baseFor(P), meas = measuring();
-  for (const x of document.querySelectorAll('#fPer button')) x.setAttribute('aria-pressed', String(+x.dataset.v === P));
+  ptsCache = null;
+  const R = drawRangeUI(), meas = measuring();
   const d = new Date(); $('#today').textContent = WD[d.getDay()] + ', ' + dmy(d.getTime());
 
-  // Thẻ chính: tổng follower, thay đổi trong kỳ, đường xu hướng, chia theo nền tảng
+  // Thẻ chính
   const withF = A.filter(c => c.hasF);
   $('#kF').textContent = fmt(withF.reduce((s, c) => s + c.f, 0));
-  let dd = 0, dn = 0;
-  for (const c of A) { const x = chDelta(c, b); if (x != null) { dd += x; dn++; } }
-  const chip = !b || !dn || (b.first && meas) ? '<span class="chip">Đang đo tăng trưởng</span>'
-    : '<span class="chip ' + (dd > 0 ? 'up' : dd < 0 ? 'down' : '') + '">' + esc(sgn(dd)) + ' ' + (b.full ? PER[P] : esc(b.since)) + '</span>';
+  const fd = sumDelta(A, R);
+  const chip = !fd || (R.incToday && R.days === 1 && meas) ? '<span class="chip">Đang đo tăng trưởng</span>'
+    : '<span class="chip ' + (fd.d > 0 ? 'up' : fd.d < 0 ? 'down' : '') + '">' + esc(sgn(fd.d)) + ' ' + esc(R.short) + '</span>';
   $('#kFc').innerHTML = chip + '<span class="chip">' + withF.length + '/' + A.length + ' kênh có số liệu</span>';
-  drawSpark(totalSeries(P));
+  drawSpark(totalSeries(R));
   const pf = p => withF.filter(c => c.p === p).reduce((s, c) => s + c.f, 0);
-  $('#kSplit').innerHTML = ['tt', 'fb'].map(p => '<span>' + ICON[p] + pn(p) + ' <b>' + esc(cmp(pf(p))) + '</b></span>').join('');
+  const ttNote = fd && fd.partial && A.some(c => c.p === 'tt' && (fDelta(c, R) || {}).partial);
+  $('#kSplit').innerHTML = ['tt', 'fb'].map(p => '<span>' + ICON[p] + pn(p) + ' <b>' + esc(cmp(pf(p))) + '</b></span>').join('') +
+    (ttNote ? '<span class="hnote">Follower TikTok mới có từ ' + esc(dmy(fd.since)) + '</span>' : '');
 
   // 4 số chính của kỳ
-  const vs = vidsFrom(from), trk = A.filter(trackable);
-  const act = trk.filter(c => (c.vids || []).some(v => !v.pin && v.t >= from));
+  const vs = vidsIn(R).filter(isVid), trk = A.filter(trackable);
+  const act = trk.filter(c => vs.some(x => x.c.k === c.k));
   const idle7 = trk.filter(c => !c.lastPost || c.lastPost < Date.now() - 7 * DAY).length;
-  const vg = viewGain(P), vSum = vs.reduce((s, x) => s + (x.v || 0), 0);
+  const vg = viewGain(R), vSum = vs.reduce((s, x) => s + (x.v || 0), 0);
   const nTt = vs.filter(x => x.c.p === 'tt').length, nFb = vs.length - nTt;
+  const perDay = vs.length / R.days;
   $('#kpis').innerHTML =
-    kpi('Video mới', fmt(vs.length), vs.length ? 'TikTok ' + nTt + (nFb ? ' · Facebook ' + nFb : '') : 'chưa có video ' + PER[P]) +
-    kpi('Lượt xem tăng', meas ? '…' : esc(cmp(vg.g)), meas ? 'đang đo' : vg.full ? PER[P] : esc(vg.since)) +
+    kpi('Video mới', fmt(vs.length), vs.length ? (R.days > 1 ? 'TB ' + perDay.toFixed(1).replace('.', ',') + ' video/ngày' : 'TikTok ' + nTt + ' · Facebook ' + nFb) : 'chưa có video') +
+    kpi('Lượt xem tăng', R.incToday && R.days === 1 && meas ? '…' : esc(cmp(vg.g)), R.incToday && R.days === 1 && meas ? 'đang đo' : vg.ttPartial ? 'TikTok tính từ ' + esc(dmy(dateT(vg.ttStart))) : esc(R.short)) +
     kpi('View video mới đăng', esc(cmp(vSum)), vs.length ? 'TB ' + esc(cmp(vSum / vs.length)) + ' mỗi video' : '&nbsp;') +
     kpi('Kênh có đăng', act.length + '/' + trk.length, idle7 ? '<span class="down">' + idle7 + ' kênh ngừng đăng</span>' : 'kênh nào cũng đăng đều');
 
-  drawCols(); drawBrands(P, b, from); drawCal();
+  const days = chartDays(R);
+  drawCols(R, days); drawBrands(R); drawCal(R, days);
 
   // Video nổi bật
   let tv, end;
-  if (P === 1 && !meas) {
-    tv = vidsFrom(0).filter(x => x.gain > 0).sort((a, b2) => b2.gain - a.gain).slice(0, 3);
+  if (S.rk === 'today' && !meas) {
+    tv = vidsIn({ fromT: 0, toT: Infinity }).filter(x => x.gain > 0).sort((a, b) => b.gain - a.gain).slice(0, 3);
     $('#tvH').textContent = 'Video hút view hôm nay';
     end = x => '<b class="up">+' + esc(cmp(x.gain)) + '</b><small>view hôm nay</small>';
   } else {
-    tv = vs.sort((a, b2) => b2.v - a.v).slice(0, 3);
-    $('#tvH').textContent = 'Video nổi bật ' + PER[P];
+    tv = [...vs].sort((a, b) => b.v - a.v).slice(0, 3);
+    $('#tvH').textContent = 'Video nổi bật ' + R.short;
     end = null;
   }
-  $('#topVid').innerHTML = tv.map(x => vdRow(x, end ? end(x) : null)).join('') || '<div class="empty">Chưa có video mới ' + PER[P] + '.</div>';
+  $('#topVid').innerHTML = tv.map(x => vdRow(x, end ? end(x) : null)).join('') || '<div class="empty">Không có video mới trong kỳ này.</div>';
 
-  // Kênh nổi bật: tăng follower nhiều nhất trong kỳ; chưa đo được thì theo lượt xem video mới
-  const canDelta = b && !(b.first && meas) && A.some(c => (chDelta(c, b) || 0) > 0);
+  // Kênh nổi bật
+  const dl = c => (fDelta(c, R) || {}).d;
   let rank;
-  if (canDelta) {
+  if (A.some(c => dl(c) > 0) && !(R.incToday && R.days === 1 && meas)) {
     $('#tcH').textContent = 'Tăng follower nhiều nhất';
-    rank = A.filter(c => (chDelta(c, b) || 0) > 0).sort((x, y) => chDelta(y, b) - chDelta(x, b)).slice(0, 3)
-      .map(c => chRow(c, '<b class="up">' + esc(sgn(chDelta(c, b))) + '</b><small>' + (b.full ? PER[P] : esc(b.since)) + '</small>', gpill(c) + esc(cmp(c.f)) + ' follower'));
+    rank = A.filter(c => dl(c) > 0).sort((x, y) => dl(y) - dl(x)).slice(0, 3)
+      .map(c => { const x = fDelta(c, R); return chRow(c, '<b class="up">' + esc(sgn(x.d)) + '</b><small>' + (x.partial ? 'từ ' + esc(dmy(x.since)) : esc(R.short)) + '</small>', gpill(c) + esc(cmp(c.f)) + ' follower'); });
   } else {
-    $('#tcH').textContent = 'Kênh nhiều view nhất ' + PER[P];
+    $('#tcH').textContent = 'Kênh nhiều view nhất';
     const by = {}; for (const x of vs) by[x.c.k] = (by[x.c.k] || 0) + (x.v || 0);
     rank = A.filter(c => by[c.k]).sort((x, y) => by[y.k] - by[x.k]).slice(0, 3)
-      .map(c => { const n = vs.filter(x => x.c.k === c.k).length; return chRow(c, '<b>' + esc(cmp(by[c.k])) + '</b><small>view</small>', gpill(c) + n + ' video mới'); });
+      .map(c => chRow(c, '<b>' + esc(cmp(by[c.k])) + '</b><small>view</small>', gpill(c) + vs.filter(x => x.c.k === c.k).length + ' video mới'));
   }
   $('#topCh').innerHTML = rank.join('') || '<div class="empty">Chưa đủ số liệu để xếp hạng.</div>';
 
-  // Cần xử lý: giảm follower và lỗi số liệu (nghỉ đăng đã hiện ở Nhịp đăng)
+  // Cần xử lý
   const groups = new Map();
   for (const c of A) for (const f of c.flags) {
     if (f.ty === 'hot' || f.ty === 'idle' || f.ty === 'novid') continue;
@@ -608,114 +687,128 @@ function drawHome() {
   }).join('') : '<div class="empty">Không có việc gì cần xử lý.</div>';
 }
 
-/* Biểu đồ theo ngày: Video đăng / Lượt xem tăng / Follower tăng; 14 ngày (30 ngày khi xem kỳ 30 ngày) */
-function dayData(N, met) {
-  const t0 = new Date(); t0.setHours(0, 0, 0, 0);
-  const days = [];
-  for (let i = N - 1; i >= 0; i--) { const d = new Date(t0); d.setDate(d.getDate() - i); days.push({ k: C.dayKey(d.getTime()), t: d.getTime(), tt: 0, fb: 0, tot: 0, na: false }); }
-  const idx = Object.fromEntries(days.map((d, i) => [d.k, i])), today = todayKey();
+/* Các ngày hiện trên biểu đồ và bảng: cả kỳ nếu từ 7 ngày trở lên, còn lại 14 ngày tới hết kỳ */
+function chartDays(R) {
+  const from = R.days >= 7 ? R.from : (addDays(R.to, -13) < MIN_DATE ? MIN_DATE : addDays(R.to, -13));
+  const out = [];
+  for (let k = from; k <= R.to; k = addDays(k, 1)) out.push({ k, t: dayStart(k), sel: k >= R.from && k <= R.to, today: k === todayKey() });
+  return out;
+}
+function dayData(days, met) {
+  const idx = Object.fromEntries(days.map((d, i) => [d.k, i])), T = todayKey();
+  for (const d of days) Object.assign(d, { tt: 0, fb: 0, tot: 0, na: false });
   const byDate = Object.fromEntries(S.days.map(d => [d.date, d]));
   const plat = Object.fromEntries(A.map(c => [c.k, c.p]));
   if (met === 'n') {
-    for (const c of A) for (const v of c.vids || []) { if (v.pin) continue; const i = idx[C.dayKey(v.t)]; if (i != null) days[i][c.p]++; }
+    for (const c of A) for (const v of c.vids || []) { if (v.pin || !isVid(v)) continue; const i = idx[C.dayKey(v.t)]; if (i != null) days[i][c.p]++; }
   } else if (met === 'g') {
     const meas = measuring();
     for (const d of days) {
-      if (d.k === today) { if (meas) d.na = true; else for (const c of A) d[c.p] += c.gainToday || 0; continue; }
-      const doc = byDate[d.k], m = doc && doc.last;
+      if (d.k === T) { if (meas) d.na = true; else for (const c of A) d[c.p] += c.gainToday || 0; continue; }
+      const m = byDate[d.k] && byDate[d.k].last;
       if (!m || !Object.values(m).some(x => x.g != null)) { d.na = true; continue; }
       for (const k in m) if (m[k].g != null) d[plat[k] === 'fb' ? 'fb' : 'tt'] += m[k].g;
     }
   } else {
+    ptsCache = ptsCache || null;
     for (const d of days) {
-      let cur, prev;
-      if (d.k === today) { cur = Object.fromEntries(A.filter(c => c.hasF && !c.manual).map(c => [c.k, { f: c.f }])); }
-      else cur = byDate[d.k] && byDate[d.k].last;
-      const pk = C.dayKey(d.t - DAY / 2);
-      prev = (byDate[pk] && byDate[pk].last) || (byDate[d.k] && byDate[d.k].first);
-      if (!cur || !prev || (d.k === today && !hasYesterday() && todayPts() < 2)) { d.na = true; continue; }
-      let n = 0; for (const k in cur) if (prev[k] && prev[k].f != null && cur[k].f != null) { d.tot += cur[k].f - prev[k].f; n++; }
-      if (!n) d.na = true;
+      let has = false;
+      for (const c of A) {
+        if (!c.hasF || c.manual) continue;
+        const x = fDelta(c, { fromT: d.t, toT: d.k === T ? Date.now() + 1 : d.t + DAY });
+        if (x && !x.partial) { d[c.p] += x.d; has = true; }
+      }
+      d.tot = d.tt + d.fb;
+      if (!has) d.na = true;
     }
   }
-  for (const d of days) if (met !== 'f') d.tot = d.tt + d.fb;
+  if (met !== 'f') for (const d of days) d.tot = d.tt + d.fb;
   return days;
 }
-function drawCols() {
-  const N = S.per === 30 ? 30 : 14, met = S.met, days = dayData(N, met);
+function drawCols(R, base) {
+  const met = S.met, days = dayData(base.map(d => Object.assign({}, d)), met), N = days.length;
   for (const x of document.querySelectorAll('#fMet button')) x.setAttribute('aria-pressed', String(x.dataset.v === met));
   const CAP = { n: 'Video đăng mỗi ngày', g: 'Lượt xem tăng mỗi ngày', f: 'Follower tăng mỗi ngày' };
-  const have = days.filter(d => !d.na), total = have.reduce((s, d) => s + d.tot, 0);
-  $('#mCap').textContent = CAP[met] + ', ' + N + ' ngày';
+  const have = days.filter(d => !d.na && d.sel), total = have.reduce((s, d) => s + d.tot, 0);
+  $('#mCap').textContent = CAP[met];
   $('#mTot').textContent = have.length ? (met === 'f' ? sgn(total) : cmp(total)) : '';
   $('#mTot').className = met === 'f' ? cls(total) : '';
-  const stacked = met !== 'f', ser = stacked ? ['tt', 'fb'].filter(p => days.some(d => d[p] > 0)) : ['all'];
-  $('#lg').innerHTML = stacked && ser.length > 1 ? ser.map(p => '<span><i class="s-' + p + '"></i>' + pn(p) + '</span>').join('') : '';
-  const pos = Math.max(0, ...have.map(d => d.tot)), neg = Math.max(0, ...have.map(d => -d.tot));
+  const signed = met === 'f';
+  const ser = ['tt', 'fb'].filter(p => days.some(d => d[p] > 0));
+  $('#lg').innerHTML = !signed && ser.length > 1 ? ser.map(p => '<span><i class="s-' + p + '"></i>' + pn(p) + '</span>').join('') : '';
+  const vis = days.filter(d => !d.na);
+  const pos = Math.max(0, ...vis.map(d => d.tot)), neg = Math.max(0, ...vis.map(d => -d.tot));
   const top = Math.max(pos, met === 'n' ? 4 : 1), range = top + neg, z = neg / range * 100;
   const mxI = days.findIndex(d => !d.na && d.tot === pos && pos > 0);
-  const fmtV = v => met === 'f' ? sgn(v) : cmp(v);
+  const fmtV = v => signed ? sgn(v) : cmp(v);
   let html = neg ? '<div class="zl" style="bottom:' + z.toFixed(1) + '%"></div>' : '';
   html += days.map((d, i) => {
-    const today = i === N - 1, dn = WD[new Date(d.t).getDay()] + ' ' + dmy(d.t);
-    if (d.na) return '<div class="col na" style="--z:' + z.toFixed(1) + '%" tabindex="0" data-tip="' + esc(dn + ': chưa có số liệu') + '" aria-label="' + esc(dn + ': chưa có số liệu') + '"></div>';
-    const parts = stacked && ser.length > 1 ? ser.map(p => pn(p) + ' ' + cmp(d[p])).join(', ') : '';
+    const dn = WD[new Date(d.t).getDay()] + ' ' + dmy(d.t);
+    const cl = 'col' + (d.today ? ' today' : '') + (d.sel ? '' : ' out');
+    if (d.na) return '<div class="' + cl + ' na" tabindex="0" data-tip="' + esc(dn + ': chưa có số liệu') + '" aria-label="' + esc(dn + ': chưa có số liệu') + '"></div>';
+    const parts = ser.length > 1 ? ser.map(p => pn(p) + ' ' + fmtV(d[p])).join(', ') : '';
     const tip = dn + ': ' + fmtV(d.tot) + (met === 'n' ? ' video' : met === 'g' ? ' lượt xem' : ' follower') + (parts ? ' (' + parts + ')' : '');
     const h = Math.abs(d.tot) / range * 100;
     let bar = '';
-    if (d.tot > 0) bar = '<div class="bar pos" style="bottom:' + z.toFixed(1) + '%;height:' + h.toFixed(1) + '%">' + (stacked ? ser.map(p => d[p] > 0 ? '<i class="s-' + p + '" style="flex-grow:' + d[p] + '"></i>' : '').join('') : '<i class="s-all"></i>') + '</div>';
+    if (d.tot > 0) bar = '<div class="bar pos" style="bottom:' + z.toFixed(1) + '%;height:' + h.toFixed(1) + '%">' + (ser.length ? ser.map(p => d[p] > 0 ? '<i class="s-' + p + '" style="flex-grow:' + d[p] + '"></i>' : '').join('') : '<i class="s-all"></i>') + '</div>';
     else if (d.tot < 0) bar = '<div class="bar neg" style="bottom:' + (z - h).toFixed(1) + '%;height:' + h.toFixed(1) + '%"><i class="s-all" style="background:var(--down)"></i></div>';
-    const lab = d.tot && have.length > 1 && (today || i === mxI) ? '<em style="bottom:' + (d.tot > 0 ? z + h : z).toFixed(1) + '%">' + esc(fmtV(d.tot)) + '</em>' : '';
-    return '<div class="col' + (today ? ' today' : '') + (d.tot ? '' : ' zero') + '" tabindex="0" data-tip="' + esc(tip) + '" aria-label="' + esc(tip) + '">' + bar + lab + '</div>';
+    const lab = d.tot && vis.length > 1 && (d.today || i === mxI || (N <= 14 && d.sel && R.days === 1)) ? '<em style="bottom:' + (d.tot > 0 ? z + h : z).toFixed(1) + '%">' + esc(fmtV(d.tot)) + '</em>' : '';
+    return '<div class="' + cl + (d.tot ? '' : ' zero') + '" tabindex="0" data-tip="' + esc(tip) + '" aria-label="' + esc(tip) + '">' + bar + lab + '</div>';
   }).join('');
   $('#cols').innerHTML = html;
-  const step = N > 14 ? 5 : 2;
-  $('#xl').innerHTML = days.map((d, i) => '<span' + (i === N - 1 ? ' style="font-weight:700;color:var(--ink)"' : '') + '>' + (i === N - 1 ? 'Nay' : (N - 1 - i) % step ? '' : new Date(d.t).getDate()) + '</span>').join('');
-  const first = days.findIndex(d => !d.na);
-  $('#mNote').textContent = met === 'n' ? 'Tính theo ngày đăng của các video gần nhất mỗi kênh.'
-    : first > 0 || first < 0 ? 'App bắt đầu lưu số liệu từ ' + (S.days[0] ? dmy(dateT(S.days[0].date)) : 'hôm nay') + ', các ngày trước đó chưa có.' : '';
+  const step = N > 40 ? 7 : N > 20 ? 5 : 2;
+  $('#xl').innerHTML = days.map((d, i) => '<span' + (d.today ? ' style="font-weight:700;color:var(--ink)"' : '') + '>' + (d.today ? 'Nay' : (N - 1 - i) % step ? '' : new Date(d.t).getDate()) + '</span>').join('');
+  const firstTT = S.days.find(d => d.last && Object.keys(d.last).some(k => k.startsWith('tt:')));
+  $('#mNote').textContent = met === 'n' ? 'Tính theo ngày đăng của từng video và reel (không tính bài ảnh, bài chữ).'
+    : firstTT && firstTT.date > days[0].k ? (met === 'f' ? 'Follower TikTok' : 'Lượt xem TikTok') + ' chỉ có từ ' + dmy(dateT(firstTT.date)) + ' (TikTok không cho xem số cũ); trước đó là số Facebook.' : '';
 }
 
 /* Theo nhãn hàng */
-function drawBrands(P, b, from) {
-  const by = {};
+function drawBrands(R) {
+  const by = {}, vs = vidsIn(R).filter(isVid);
   for (const c of A) {
     const x = by[c.b] || (by[c.b] = { b: c.b, n: 0, f: 0, d: 0, dn: 0, v: 0, top: null });
     x.n++;
     if (c.hasF) { x.f += c.f; if (!x.top || c.f > x.top.f) x.top = c; }
-    const dl = chDelta(c, b); if (dl != null) { x.d += dl; x.dn++; }
-    x.v += (c.vids || []).filter(v => !v.pin && v.t >= from).length;
+    const dl = fDelta(c, R); if (dl) { x.d += dl.d; x.dn++; }
+    x.v += vs.filter(v => v.c.k === c.k).length;
   }
   const list = Object.values(by).sort((x, y) => y.f - x.f), tot = list.reduce((s, x) => s + x.f, 0) || 1;
-  const meas = b && b.first && measuring();
   $('#brands').innerHTML = list.map(x => {
     const c = x.top || A.find(y => y.b === x.b);
-    const ch = x.dn && b && !meas ? '<small class="' + cls(x.d) + '">' + esc(sgn(x.d)) + '</small>' : '<small>follower</small>';
+    const ch = x.dn ? '<small class="' + cls(x.d) + '">' + esc(sgn(x.d)) + '</small>' : '<small>follower</small>';
     return '<button type="button" class="row" data-b="' + esc(x.b) + '">' + avatar(c, 44, true) + '<span class="mid"><b>' + esc(x.b) + '</b><small>' + x.n + ' kênh · ' + x.v + ' video · ' + Math.round(x.f / tot * 100) + '% follower</small><span class="share"><i style="width:' + (x.f / tot * 100).toFixed(1) + '%"></i></span></span><span class="end"><b>' + esc(cmp(x.f)) + '</b>' + ch + '</span></button>';
   }).join('');
 }
 
-/* Nhịp đăng 14 ngày của từng kênh */
-function drawCal() {
-  const N = 14, t0 = new Date(); t0.setHours(0, 0, 0, 0);
-  const keys = []; for (let i = N - 1; i >= 0; i--) { const d = new Date(t0); d.setDate(d.getDate() - i); keys.push(C.dayKey(d.getTime())); }
-  const idx = Object.fromEntries(keys.map((k, i) => [k, i]));
-  const rows = A.filter(trackable).map(c => {
-    const cnt = new Array(N).fill(0);
-    for (const v of c.vids || []) { if (v.pin) continue; const i = idx[C.dayKey(v.t)]; if (i != null) cnt[i]++; }
-    return { c, cnt, n: cnt.reduce((s, x) => s + x, 0) };
+/* Bảng số video mỗi ngày của từng kênh */
+function drawCal(R, days) {
+  const idx = Object.fromEntries(days.map((d, i) => [d.k, i]));
+  const rows = A.filter(c => trackable(c) || (c.vids || []).length).map(c => {
+    const cnt = new Array(days.length).fill(0);
+    for (const v of c.vids || []) { if (v.pin || !isVid(v)) continue; const i = idx[C.dayKey(v.t)]; if (i != null) cnt[i]++; }
+    const sel = cnt.filter((x, i) => days[i].sel), n = sel.reduce((s, x) => s + x, 0);
+    return { c, cnt, n };
   }).sort((x, y) => y.n - x.n || (y.c.lastPost || 0) - (x.c.lastPost || 0));
-  const on7 = rows.filter(r => r.cnt.slice(-7).some(x => x)).length;
-  $('#calSum').textContent = rows.length ? on7 + '/' + rows.length + ' kênh có đăng trong 7 ngày qua. Mỗi ô là một ngày, ô cuối là hôm nay.' : '';
-  $('#cal').innerHTML = rows.map(r => {
+  const nSel = days.filter(d => d.sel).length;
+  const totals = days.map((d, i) => rows.reduce((s, r) => s + r.cnt[i], 0));
+  const all = rows.reduce((s, r) => s + r.n, 0);
+  const on = rows.filter(r => r.n).length;
+  $('#calSum').textContent = rows.length ? on + '/' + rows.length + ' kênh có đăng trong kỳ, tổng ' + all + ' video, trung bình ' + (all / nSel).toFixed(1).replace('.', ',') + ' video/ngày.' : '';
+  const lv = x => x >= 3 ? 'l3' : x === 2 ? 'l2' : x === 1 ? 'l1' : '';
+  const head = '<tr><th class="cc">Kênh</th>' + days.map(d => '<th class="' + (d.today ? 't' : '') + (d.sel ? '' : ' out') + '"><small>' + (d.today ? 'Nay' : WD[new Date(d.t).getDay()].replace('Thứ ', 'T').replace('Chủ nhật', 'CN').replace('Hai', '2').replace('Ba', '3').replace('Tư', '4').replace('Năm', '5').replace('Sáu', '6').replace('Bảy', '7')) + '</small>' + new Date(d.t).getDate() + '</th>').join('') + '<th class="ct">Tổng</th></tr>';
+  const body = rows.map(r => {
     const idleD = r.c.lastPost ? Math.floor((Date.now() - r.c.lastPost) / DAY) : null;
-    const end = r.n ? '<b>' + r.n + '</b><small>video</small>'
-      : '<b class="sub">0</b><small class="down">' + (idleD != null ? 'nghỉ ' + idleD + ' ngày' : 'chưa có video') + '</small>';
-    const lab = r.c.n + ': ' + r.n + ' video trong 14 ngày' + (!r.n && idleD != null ? ', nghỉ ' + idleD + ' ngày' : '');
-    return '<button type="button" class="cr" data-k="' + esc(r.c.k) + '" aria-label="' + esc(lab) + '">' + avatar(r.c, 34) + '<span class="mid"><b>' + esc(r.c.n) + '</b><span class="cells">' +
-      r.cnt.map((x, i) => '<i class="' + (x >= 3 ? 'l3' : x === 2 ? 'l2' : x === 1 ? 'l1' : '') + (i === N - 1 ? ' t' : '') + '"></i>').join('') + '</span></span><span class="end">' + end + '</span></button>';
-  }).join('') || '<div class="empty">Chưa có kênh nào đọc được video.</div>';
+    const tot = r.n ? '<b>' + r.n + '</b><small>' + (r.n / nSel).toFixed(1).replace('.', ',') + '/ngày</small>' : '<b class="sub">0</b><small class="down">' + (idleD != null ? 'nghỉ ' + idleD + ' ngày' : 'chưa có') + '</small>';
+    return '<tr><th class="cc"><button type="button" class="cr" data-k="' + esc(r.c.k) + '">' + avatar(r.c, 28) + '<span>' + esc(r.c.n) + '</span></button></th>' +
+      r.cnt.map((x, i) => '<td class="' + lv(x) + (days[i].today ? ' t' : '') + (days[i].sel ? '' : ' out') + '" title="' + esc(r.c.n + ', ' + dmy(days[i].t) + ': ' + x + ' video') + '">' + (x || '') + '</td>').join('') +
+      '<td class="ct">' + tot + '</td></tr>';
+  }).join('');
+  const foot = '<tr><th class="cc">Tất cả kênh</th>' + totals.map((x, i) => '<td class="' + (days[i].today ? 't' : '') + (days[i].sel ? '' : ' out') + '">' + (x || '') + '</td>').join('') + '<td class="ct"><b>' + all + '</b></td></tr>';
+  $('#cal').innerHTML = rows.length ? '<table class="calt"><thead>' + head + '</thead><tbody>' + body + '</tbody><tfoot>' + foot + '</tfoot></table>' : '<div class="empty">Chưa có kênh nào đọc được video.</div>';
+  const wrap = $('#cal'); if (!wrap.dataset.scrolled) { wrap.scrollLeft = wrap.scrollWidth; }
 }
+
 function drawChannels() {
   const r = A.filter(c => (!S.plat || c.p === S.plat) && (!S.brand || c.b === S.brand));
   const bc = $('#bChip'); bc.hidden = !S.brand; bc.textContent = S.brand ? 'Nhãn hàng: ' + S.brand + '  ✕' : '';
@@ -727,11 +820,11 @@ function drawChannels() {
   for (const b of document.querySelectorAll('#fSort button')) b.setAttribute('aria-pressed', String(b.dataset.v === S.sort));
 }
 function drawVideos() {
-  const k = S.vsort;
-  const v = videos(S.win).sort((a, b) => k === 't' ? b.t - a.t : k === 'v' ? b.v - a.v : (b.gain || 0) - (a.gain || 0));
-  for (const b of document.querySelectorAll('#fWin button')) b.setAttribute('aria-pressed', String(+b.dataset.v === S.win));
+  const R = drawRangeUI(), k = S.vsort;
+  const v = vidsIn(R).sort((a, b) => k === 't' ? b.t - a.t : k === 'v' ? b.v - a.v : (b.gain || 0) - (a.gain || 0));
   for (const b of document.querySelectorAll('#vSort button')) b.setAttribute('aria-pressed', String(b.dataset.v === S.vsort));
-  $('#vList').innerHTML = v.slice(0, 60).map(x => vdRow(x)).join('') || '<div class="empty">Chưa có video mới trong khoảng này.</div>';
+  $('#vCount').textContent = v.length ? v.length + ' video' + (v.length > 100 ? ', hiện 100 video đầu' : '') : '';
+  $('#vList').innerHTML = v.slice(0, 100).map(x => vdRow(x)).join('') || '<div class="empty">Không có video nào trong kỳ này.</div>';
 }
 
 /* ---------- chi tiết kênh ---------- */
@@ -829,10 +922,10 @@ addEventListener('scroll', hideTip, { passive: true });
 const segBind = (id, fn) => $(id).addEventListener('click', ev => { const b = ev.target.closest('button'); if (b) { fn(b.dataset.v); saveUi(); render(); } });
 segBind('#fPlat', v => { S.plat = v; });
 segBind('#fSort', v => { S.sort = v; });
-segBind('#fWin', v => { S.win = +v; });
 segBind('#vSort', v => { S.vsort = v; });
-segBind('#fPer', v => { S.per = +v; });
 segBind('#fMet', v => { S.met = v; });
+document.addEventListener('click', ev => { const b = ev.target.closest('.rng [data-r]'); if (!b) return; S.rk = b.dataset.r; if (S.rk === 'custom' && !S.rf) { const R = getRange(); S.rf = R.from; S.rt = R.to; } saveUi(); render(); });
+document.addEventListener('change', ev => { const i = ev.target.closest('.rng .rf, .rng .rt'); if (!i || !i.value) return; if (i.classList.contains('rf')) S.rf = i.value; else S.rt = i.value; S.rk = 'custom'; saveUi(); render(); });
 $('#bChip').addEventListener('click', () => { S.brand = ''; render(); });
 document.addEventListener('click', ev => {
   const r = ev.target.closest('button.row[data-k],button.cr[data-k]'); if (r) { openDetail(r.dataset.k); return; }
@@ -847,14 +940,23 @@ let loading = false;
 async function load() {
   if (loading) return; loading = true;
   try {
-    const [latest, hist] = await Promise.all([getJson('data/latest.json'), getJson('data/history.json').catch(() => [])]);
+    const [latest, hist, arch] = await Promise.all([getJson('data/latest.json'), getJson('data/history.json').catch(() => []), getJson('data/vids.json').catch(() => ({ ch: {} }))]);
+    for (const c of latest.ch) {
+      const old = (arch.ch || {})[c.k]; if (!old || !old.length) continue;
+      const have = new Set((c.vids || []).map(v => String(v.id)));
+      c.vids = (c.vids || []).concat(old.filter(v => !have.has(String(v.id))));
+    }
     const now = Date.now();
     const want = [C.dayKey(now - DAY), C.dayKey(now)].filter(d => d === C.dayKey(now) || hist.some(h => h.date === d));
     const full = (await Promise.all(want.map(d => getJson('data/days/' + d + '.json').catch(() => null)))).filter(Boolean);
     const byDate = {};
     for (const h of hist) byDate[h.date] = h;
-    for (const d of full) byDate[d.date] = d;
-    S.days = Object.values(byDate).sort((a, b) => a.date < b.date ? -1 : 1).slice(-40);
+    for (const d of full) {
+      const h = byDate[d.date];
+      if (h && h.last) { d.last = d.last || {}; for (const k in h.last) d.last[k] = Object.assign({}, h.last[k], d.last[k]); }
+      byDate[d.date] = d;
+    }
+    S.days = Object.values(byDate).sort((a, b) => a.date < b.date ? -1 : 1).slice(-400);
     S.latest = latest; S.ver++; S.loaded = true;
     render();
   } catch (e) {

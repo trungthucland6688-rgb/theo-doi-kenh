@@ -104,31 +104,37 @@
       pages.find(p => slug(p.name) === slug(ch.n)) || null;
   }
 
-  /* Bài đăng Facebook từ Graph API → cùng dạng với video TikTok. */
-  function fbPosts(posts, videos) {
-    const views = {};
-    for (const v of (videos && videos.data) || []) {
-      const ins = v.video_insights && v.video_insights.data && v.video_insights.data[0];
-      const n = ins && ins.values && ins.values[0] && ins.values[0].value;
-      if (typeof n === 'number') views[v.id] = n;
+  /* Bài đăng và reels Facebook từ Graph API → cùng dạng với video TikTok.
+     Reels có lượt xem thật (views); bài thường dùng tổng tương tác. Bài trùng với một reel thì bỏ. */
+  function fbItems(posts, reels, limit) {
+    const out = [], seen = new Set();
+    for (const r of (reels && reels.data) || []) {
+      if (typeof r.views !== 'number') continue;
+      seen.add(String(r.id));
+      out.push({ id: String(r.id), d: cut(r.description), t: Date.parse(r.created_time) || 0, v: r.views, kind: 'video', url: 'https://www.facebook.com/reel/' + encodeURIComponent(r.id) });
     }
-    return ((posts && posts.data) || []).slice(0, 12).map(p => {
+    for (const p of (posts && posts.data) || []) {
+      const at = p.attachments && p.attachments.data && p.attachments.data[0];
+      const tgt = at && at.target && at.target.id;
+      if (tgt && seen.has(String(tgt))) continue;
+      const isVideo = !!(at && /video/i.test(at.media_type || ''));
       const e = ((p.reactions && p.reactions.summary && p.reactions.summary.total_count) || 0) +
         ((p.comments && p.comments.summary && p.comments.summary.total_count) || 0) + ((p.shares && p.shares.count) || 0);
-      const vid = p.attachments && p.attachments.data && p.attachments.data[0] && p.attachments.data[0].target && p.attachments.data[0].target.id;
-      const vw = vid && views[vid] != null ? views[vid] : null;
-      return { id: String(p.id), d: cut(p.message), t: Date.parse(p.created_time) || 0, e, v: vw != null ? vw : e, kind: vw != null ? 'video' : 'post',
-        url: /^https:\/\//.test(p.permalink_url || '') ? p.permalink_url : '' };
-    });
+      out.push({ id: String(p.id), d: cut(p.message), t: Date.parse(p.created_time) || 0, e, v: e, kind: isVideo ? 'fbvideo' : 'post',
+        url: /^https:\/\//.test(p.permalink_url || '') ? p.permalink_url : '' });
+    }
+    out.sort((a, b) => b.t - a.t);
+    return limit ? out.slice(0, limit) : out;
   }
+  const fbPosts = (posts, reels) => fbItems(posts, reels, 24);
 
   /* Đồng bộ Facebook qua Graph API.
      Lần đầu dùng mã người dùng (60 ngày) để lấy mã riêng của từng trang (không hết hạn nếu mã người dùng đã gia hạn)
      và giữ lại; khi mã người dùng hết hạn thì dùng các mã trang đã giữ.
      io: { user(path)|null, page(token, path), saved: [], save(list), expiry(token)→unix giây (0 = không hết hạn) } */
   const PAGE_FIELDS = 'id,name,username,link,followers_count,fan_count,picture.width(160).height(160)';
-  const POSTS_Q = '/published_posts?fields=id,created_time,message,permalink_url,shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0),attachments{target}&limit=12';
-  const VIDEOS_Q = '/videos?fields=id,video_insights.metric(total_video_views)&limit=25';
+  const POSTS_Q = '/published_posts?fields=id,created_time,message,permalink_url,shares,reactions.summary(total_count).limit(0),comments.summary(total_count).limit(0),attachments{media_type,target}&limit=12';
+  const REELS_Q = '/video_reels?fields=id,created_time,description,views&limit=25';
   async function fbSync(chs, io) {
     let saved = (io.saved || []).filter(s => s && s.id && s.access_token);
     let pages = null, userErr = '', expiresAt = 0, changed = false;
@@ -162,7 +168,7 @@
       if (p.dead) { c.graphMiss = 'Mã của trang hết hiệu lực, cần kết nối lại'; continue; }
       const get = path => p.access_token ? io.page(p.access_token, path) : io.user(path);
       const posts = await get(p.id + POSTS_Q).catch(() => null);
-      const videos = await get(p.id + VIDEOS_Q).catch(() => null);
+      const videos = await get(p.id + REELS_Q).catch(() => null);
       Object.assign(c, { ok: true, graph: true, f: p.followers_count != null ? p.followers_count : (p.fan_count || 0), vids: fbPosts(posts, videos) });
       const pic = p.picture && p.picture.data && p.picture.data.url;
       if (/^https:\/\//.test(pic || '')) c.avUrl = pic;
@@ -277,7 +283,7 @@
     return out;
   }
 
-  const Core = { SHEET_CSV, SHEET_URL, DAY, parseCsv, slug, readSheet, ttUser, ttEmbedUrl, fbPluginUrl, parseTikTok, parseFbPlugin, fbRefresh, fbMatch, fbPosts, fbSync, vidTime, ttVideoUrl, dayKey, snapParts, analyze, median, platName };
+  const Core = { SHEET_CSV, SHEET_URL, DAY, parseCsv, slug, readSheet, ttUser, ttEmbedUrl, fbPluginUrl, parseTikTok, parseFbPlugin, fbRefresh, fbMatch, fbPosts, fbItems, fbSync, POSTS_Q, REELS_Q, vidTime, ttVideoUrl, dayKey, snapParts, analyze, median, platName };
   G.Core = Core;
   if (typeof module === 'object' && module.exports) module.exports = Core;
 })(typeof window !== 'undefined' ? window : globalThis);
