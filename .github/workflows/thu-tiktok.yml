@@ -1,0 +1,15 @@
+name: Thử lịch sử TikTok (tạm)
+on: workflow_dispatch
+jobs:
+  thu:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - run: pip install -q -U "yt-dlp[default,curl-cffi]"
+      - name: Liệt kê video
+        run: |
+          for u in gocnhindanny cuocsongcuadanny; do
+            yt-dlp --flat-playlist -J --playlist-end 80 --extractor-args "tiktok:api_hostname=api22-normal-c-useast2a.tiktokv.com" "https://www.tiktok.com/@$u" > $u.json 2> $u.err || true
+            tail -2 $u.err
+            python3 -c "import json,sys,datetime as d;j=json.load(open('$u.json')) if open('$u.json').read().strip() else {};e=j.get('entries') or [];t=sorted(x.get('timestamp') or 0 for x in e);print('$u',len(e),'video; cu nhat',d.datetime.utcfromtimestamp(t[0]) if t and t[0] else None,'; vi du view',[x.get('view_count') for x in e[:3]],'; khoa',sorted(e[0].keys()) if e else '')"
+          done
